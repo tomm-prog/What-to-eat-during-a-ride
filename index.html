@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Bananen-Rechner Rennrad</title>
+<meta name="description" content="Wie viele Bananen braucht deine Rennradfahrt? Rechner für Essen, Trinken und Pausen ohne Hungerast.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Bananen">
+<meta name="theme-color" content="#1d1603">
+<style>
+/* Schriften: Lilita One und Rubik, SIL Open Font License 1.1 */
+@font-face{font-family:"Lilita One";src:url(lilita.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Rubik;font-weight:300 900;src:url(rubik.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15120a);--ink:light-dark(#1d1603,#fff6d6);--soft:light-dark(#645b43,#c5b98f);--hero:light-dark(#ffd21f,#2b2100);--big:light-dark(#1d1603,#ffd21f);--panel:light-dark(#fff,#1b160a);--line:light-dark(#dcd3b8,#463c20);--blue:light-dark(#1648d8,#8fb0ff);--red:light-dark(#c8102e,#ff8080);--pale:light-dark(#fff6cf,#221c0c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big,.num{font-family:"Lilita One",Rubik,sans-serif;font-weight:400;line-height:1.05;margin:0}
+h2{font-size:clamp(28px,4vw,38px);margin-bottom:8px}
+p{margin:0 0 12px;max-width:66ch}
+.band{padding:clamp(28px,5vw,60px) max(16px,calc((100vw - 1160px)/2),4vw)}
+.hero{background:var(--hero);padding-top:18px}
+.pale{background:var(--pale)}
+.bar{position:sticky;top:0;z-index:5;background:#1d1603;color:#fff6d6;display:flex;gap:4px 18px;justify-content:space-between;padding:10px max(16px,calc((100vw - 1160px)/2),4vw);font-weight:500;font-variant-numeric:tabular-nums}
+.bar b{color:#ffd21f}
+h1{font-size:clamp(20px,3vw,26px);margin-bottom:22px}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.big{font-size:clamp(46px,8.5vw,96px);color:var(--big);line-height:.95}
+.lead{font-size:18px;margin-top:12px}
+#bunch{display:flex;flex-wrap:wrap;gap:4px;margin:18px 0}
+#bunch svg{width:var(--s,72px);height:var(--s,72px)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;border-top:3px solid var(--big);padding-top:14px}
+.num{font-size:clamp(23px,3.2vw,32px);display:block}
+.stats small,.pack small{font-size:14px}
+.panel{background:var(--panel);border:3px solid light-dark(#1d1603,#6b5a24);border-radius:20px;padding:18px}
+.row{display:grid;grid-template-columns:1fr auto;align-items:center;margin-bottom:8px}
+.row label,.sel label{font-weight:500}
+.val{display:flex;align-items:center;gap:6px;color:var(--soft)}
+input,select,button{font:inherit;color:inherit}
+input[type=number]{width:84px;height:44px;text-align:right;font-weight:700;font-size:18px;color:var(--ink);background:var(--pale);border:1px solid var(--line);border-radius:10px;padding:0 8px;appearance:textfield;-moz-appearance:textfield}
+input::-webkit-inner-spin-button{appearance:none}
+.val span{width:42px;font-size:14px}
+input[type=range]{grid-column:1/-1;width:100%;height:36px;margin:0;accent-color:light-dark(#1648d8,#ffd21f)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+button,.chips label{min-height:44px;padding:8px 14px;border:2px solid light-dark(#1d1603,#8a773a);border-radius:99px;background:transparent;cursor:pointer;font-weight:500;display:inline-flex;align-items:center}
+.chips input{position:absolute;opacity:0;width:1px}
+.chips label:has(:checked){background:light-dark(#1d1603,#ffd21f);color:light-dark(#ffd21f,#1d1603)}
+.chips label:has(:focus-visible),:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.sel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+select{width:100%;height:44px;margin-top:4px;background:var(--pale);border:1px solid var(--line);border-radius:10px;padding:0 8px}
+option{background:var(--panel)}
+summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;align-items:center}
+summary::before{content:"+";font-size:22px;margin-right:8px}[open]>summary::before{content:"–"}
+#warn{color:var(--red);font-weight:500;margin:0}
+#warn:not(:empty){margin-top:12px}
+#chart{display:block;width:100%;height:300px;margin-top:14px}
+#chart text{font:500 13px Rubik,sans-serif;fill:var(--ink)}
+.pack{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:22px;margin-top:20px}
+.pack>div{border-top:3px solid var(--ink);padding-top:10px}
+.pack .num{font-size:38px}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(28px,5vw,64px)}
+ol{list-style:none;margin:14px 0;padding:0}
+li label{display:grid;grid-template-columns:28px 54px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:54px;border-bottom:1px solid var(--line);cursor:pointer;font-variant-numeric:tabular-nums}
+li input{width:24px;height:24px;margin:0;accent-color:light-dark(#1648d8,#ffd21f)}
+li small{display:block;color:var(--soft);font-size:14px}
+li em{font-style:normal;font-weight:500}
+li.stop label{background:light-dark(#1648d8,#24407f);color:#fff;border-radius:12px;padding:8px 10px;margin:6px -10px;border:0}
+li.stop small{color:#fff}
+li:has(:checked) b{text-decoration:line-through;opacity:.6}
+dl{margin:0}dt{font-weight:700;margin-top:16px}dd{margin:2px 0 0}
+.note{font-size:14px;color:var(--soft)}
+@media(max-width:820px){.top,.two{grid-template-columns:minmax(0,1fr)}#bunch svg{width:min(var(--s,72px),54px);height:min(var(--s,72px),54px)}}
+@media(max-width:400px){.panel{padding:14px}.bar{font-size:14px}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="ban" viewBox="0 0 64 64"><path d="M14 5l8-1 2 10C28 29 40 40 57 42l3 6-5 5C31 60 9 42 13 15z" fill="#ffe45c"/><path d="M13 15C9 42 31 60 55 53l3-3C36 52 19 38 17 13z" fill="#f2a900"/><path d="M14 5l8-1 1 8-9 2zM57 42l3 6-5 5-3-6z" fill="#6b4a12"/><path d="M14 5l8-1 2 10C28 29 40 40 57 42l3 6-5 5C31 60 9 42 13 15z" fill="none" stroke="#1d1603" stroke-width="2.6" stroke-linejoin="round"/><ellipse cx="29" cy="37" rx="5.5" ry="4" transform="rotate(45 29 37)" fill="#1648d8" stroke="#fff" stroke-width="1.4"/></symbol></defs></svg>
+<div class="bar" aria-live="polite"><span id="b1"></span><span id="b2"></span><b id="b3"></b></div>
+<main>
+<section class="band hero">
+<h1>Bananen-Rechner fürs Rennrad</h1>
+<div class="top">
+<div><div class="big" id="big"></div><p class="lead" id="lead"></p><div id="bunch" aria-hidden="true"></div>
+<div class="stats" id="stats"></div><p id="warn" role="status"></p></div>
+<div class="panel">
+<div class="chips" id="presets"></div>
+<div id="sliders"></div>
+<div class="chips" role="radiogroup" aria-label="Tempo angeben als"><label><input type="radio" name="mode" id="m-v" value="v">Schnitt</label><label><input type="radio" name="mode" id="m-w" value="w">Watt</label></div>
+<div id="tempo"></div><div id="body"></div>
+<div class="sel" id="sels"></div>
+<b>Was isst du unterwegs?</b><div class="chips" id="foods" style="margin-top:8px"></div>
+<details><summary>Eigene Produkte und Radgewicht</summary><div id="extra"></div></details>
+</div></div></section>
+
+<section class="band"><h2 id="tankT"></h2><p id="tankP"></p><svg id="chart" role="img" aria-label="Verlauf der Kohlenhydratspeicher mit und ohne Essen"></svg></section>
+
+<section class="band pale"><h2>Das kommt in die Trikottaschen</h2><p id="packP"></p><div class="pack" id="pack"></div></section>
+
+<section class="band two"><div><h2>Dein Essplan</h2><p>Zeiten sind reine Fahrzeit, wie auf dem Radcomputer. Beim Fahren einfach abhaken.</p><ol id="plan"></ol><div class="chips"><button id="copy">Plan kopieren</button><button id="reset">Haken löschen</button></div></div>
+<div><h2>Trinken &amp; Drumherum</h2><dl id="tips"></dl></div></section>
+
+<section class="band pale"><details><summary>So wird gerechnet</summary>
+<p>Fahrzeit und Leistung kommen aus Rollwiderstand, Luftwiderstand und Steigung, ohne Wind und Windschatten. Höhenmeter werden als Anstiege mit rund 5 % angenommen, bei sehr bergigen Touren steiler. 1 kJ Tretarbeit entspricht etwa 1 kcal Verbrauch.</p>
+<p>Eine mittlere Banane zählt mit 25 g Kohlenhydraten und 105 kcal. Der Bedarf unterwegs folgt den üblichen Empfehlungen aus der Sporternährung: etwa 30–60 g pro Stunde, bei langen Fahrten bis 90 g mit trainiertem Magen. Der Speicher ist mit rund 6 g pro kg Körpergewicht geschätzt, unter 20 % gilt hier als Hungerast-Zone.</p>
+<p>Kilometerangaben im Plan nehmen ein gleichmäßiges Tempo an.</p></details>
+<p class="note" style="margin:8px 0 0">Alles Schätzwerte für gesunde Erwachsene. Bei Diabetes oder anderen Erkrankungen die Verpflegung bitte ärztlich abklären.</p></section>
+</main>
+<script>{
+const $=i=>document.getElementById(i),KEY='bananen1';
+const DEF={km:100,hm:1200,v:26,w:170,kg:75,temp:20,bike:10,gel:25,bar:40,mode:'v',form:'3',gut:'75',meal:'1',bottle:'1500',foods:['ban','gel','bar','iso'],done:[],sig:''};
+const S={...DEF};
+const load=o=>{if(o&&typeof o=='object')for(const k in DEF)if(k in o&&typeof o[k]==typeof DEF[k]&&Array.isArray(o[k])==Array.isArray(DEF[k]))S[k]=o[k]};
+try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+const F={km:['Strecke','km',10,300,5,'sliders'],hm:['Höhenmeter','hm',0,6000,50,'sliders'],v:['Schnitt','km/h',14,42,.5,'tempo'],w:['Leistung','Watt',60,400,5,'tempo'],kg:['Dein Gewicht','kg',40,130,1,'body'],temp:['Temperatur','°C',0,40,1,'body'],bike:['Rad + Gepäck','kg',6,25,.5,'extra'],gel:['Kohlenhydrate pro Gel','g',15,50,1,'extra'],bar:['Kohlenhydrate pro Riegel','g',15,70,1,'extra']};
+const SEL={form:['Deine Form',[['2.2','Einsteiger'],['3','Trainiert'],['3.8','Sehr fit']]],gut:['Magen beim Fahren',[['60','Empfindlich'],['75','Normal'],['90','Trainiert']]],meal:['Vorher gegessen',[['1','Gut gefrühstückt'],['.85','Nur etwas'],['.6','Fast nichts']]],bottle:['Trinkflaschen',[['500','1 × 500 ml'],['750','1 × 750 ml'],['1000','2 × 500 ml'],['1500','2 × 750 ml'],['1900','2 × 950 ml']]]};
+const FOOD={ban:'Bananen',gel:'Gels',bar:'Riegel',iso:'Iso-Getränk'};
+const PRE=[['Feierabend',40,300,27],['Sonntagsrunde',100,1200,26],['Alpenmarathon',175,4500,17]];
+for(const k in F){const[l,u,a,b,s,at]=F[k];$(at).insertAdjacentHTML('beforeend',`<div class="row" id="r-${k}"><label for="${k}">${l}</label><div class="val"><input type="number" inputmode="decimal" id="${k}" min="${a}" max="${b}" step="any"><span>${u}</span></div><input type="range" id="${k}-s" aria-label="${l}" min="${a}" max="${b}" step="${s}"></div>`)}
+$('sels').innerHTML=Object.entries(SEL).map(([k,[l,o]])=>`<div><label for="${k}">${l}</label><select id="${k}">${o.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></div>`).join('');
+$('foods').innerHTML=Object.entries(FOOD).map(([k,l])=>`<label><input type="checkbox" id="f-${k}" value="${k}">${l}</label>`).join('');
+$('presets').innerHTML=PRE.map((p,i)=>`<button data-p="${i}">${p[0]}</button>`).join('');
+
+const n=(x,d=0)=>x.toLocaleString('de-DE',{maximumFractionDigits:d});
+const hhmm=h=>{const m=Math.round(h*60);return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
+const half=x=>Math.round(x*2)/2, clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const pl=(x,a,b)=>n(x,1)+' '+(x===1?a:b);
+
+// Tempo (m/s) für eine Leistung bei gegebener Steigung
+const vel=(P,g,m)=>{let a=.3,b=40;for(let i=0;i<40;i++){const v=(a+b)/2;(m*9.81*(.005+g)*v+.5*1.2*.34*v**3)/.97>P?b=v:a=v}return Math.min(a,g<0?14:99)};
+const ride=(P,s)=>{const D=s.km*1000,m=s.kg+s.bike,up=Math.min(s.hm/.05,D*.45),g=up?s.hm/up:0,
+ t1=up/vel(P,g,m),t2=up?up/vel(P*.35,-g,m):0,t3=(D-2*up)/vel(P,0,m),T=t1+t2+t3;
+ return{h:T/3600,avg:(P*(t1+t3)+P*.35*t2)/T,kcal:(P*(t1+t3)+P*.35*t2)/1000}};
+const calc=s=>{
+ let P=s.w;if(s.mode=='v'){let a=20,b=900;for(let i=0;i<40;i++){P=(a+b)/2;s.km/ride(P,s).h<s.v?a=P:b=P}}
+ const r=ride(P,s),h=r.h,ftp=s.form*s.kg,IF=r.avg/ftp,cap=+s.gut;
+ const burn=r.kcal/h*clamp(IF-.04,.35,.95)/4,store=s.kg*6*s.meal;
+ let g=h<1.25?0:h<2?35:h<3?55:70;
+ if(g){if(IF<.5)g-=15;if(IF>.78)g+=10;g=Math.round(Math.min(cap,Math.max(g,burn-store*.65/h))/5)*5}
+ const has=k=>s.foods.includes(k),solid=['bar','ban','gel'].filter(has);
+ const mlh=Math.round(clamp((400+Math.max(0,s.temp-10)*24)*Math.sqrt(s.kg/75)*(IF>.8?1.1:1),350,1100)/50)*50,ml=mlh*h;
+ const gl=g&&has('iso')?(solid.length?Math.min(60,g*.5*1000/mlh):Math.min(80,g*1000/mlh)):0,dr=gl*mlh/1000;
+ const stops=Math.max(Math.ceil(ml/s.bottle-.05)-1,h>3.5?1:0),ev=[];
+ for(let i=1;i<=stops;i++)ev.push({t:h*i/(stops+1),k:'stop',min:h>4&&i==Math.ceil(stops/2)?20:10});
+ const rate=g-dr,G={ban:25,gel:s.gel,bar:s.bar/2};
+ if(rate>3&&solid.length){let t=.4,i=0;while(t<h-.2){const late=t>h*.6,real=solid.filter(k=>k!='gel');
+  const k=late&&has('gel')?'gel':real.length?real[i%real.length]:'gel';i++;
+  let q=Math.round(t*12)/12;const st=ev.find(e=>e.k=='stop'&&Math.abs(e.t-q)<.13);
+  ev.push({t:st?st.t:q,k,g:G[k]});t+=G[k]/rate}}
+ ev.sort((a,b)=>a.t-b.t||(a.k=='stop'?-1:1));
+ const cnt=k=>ev.filter(e=>e.k==k).length,carbs=ev.reduce((a,e)=>a+(e.g||0),0)+gl*ml/1000;
+ const A=[],B=[];let a=store,b=store,ei=0,food=ev.filter(e=>e.g),bonk=null,low=null;const N=240;
+ for(let i=0;i<=N;i++){const t=h*i/N;if(i){a-=burn*h/N;b=Math.min(store,b-(burn-dr)*h/N)}
+  while(ei<food.length&&food[ei].t<=t)b=Math.min(store,b+food[ei++].g);
+  if(bonk===null&&a<store*.2)bonk=t;if(low===null&&b<store*.2)low=t;
+  A.push([t,clamp(a/store,0,1)]);B.push([t,clamp(b/store,0,1)])}
+ return{...r,P,IF,g,burn,mlh,ml,gl,stops,ev,carbs,A,B,bonk,low,ban:cnt('ban'),gel:cnt('gel'),bar:cnt('bar')/2,pause:ev.reduce((x,e)=>x+(e.min||0),0)/60,max:h<1?1:h<2?.92:h<4?.85:.78}};
+
+let R,planText='';
+const NAME={ban:'1 Banane',gel:'1 Gel mit Wasser',bar:'½ Riegel'};
+const sync=()=>{for(const k in F){if(document.activeElement!==$(k))$(k).value=S[k];$(k+'-s').value=S[k]}for(const k in SEL)$(k).value=S[k];for(const k in FOOD)$('f-'+k).checked=S.foods.includes(k);$('m-'+S.mode).checked=true;$('r-v').hidden=S.mode!='v';$('r-w').hidden=S.mode!='w';$('r-v').style.display=S.mode=='v'?'':'none';$('r-w').style.display=S.mode=='w'?'':'none'};
+const render=()=>{
+ R=calc(S);const r=R,b=half(r.carbs/25),kmAt=t=>n(t/r.h*S.km),two=+S.bottle>=1000,bs=two?S.bottle/2:+S.bottle,bt=(two?'2 × ':'1 × ')+bs+' ml';
+ $('b1').textContent=n(S.km)+' km';$('b2').textContent=hhmm(r.h)+' h';$('b3').textContent=pl(b,'Banane','Bananen');
+ $('big').textContent=pl(b,'Banane','Bananen');
+ $('lead').textContent=b?`So viel Energie solltest du auf ${n(S.km)} km und ${n(S.hm)} hm unterwegs essen und trinken: ${n(r.carbs)} g Kohlenhydrate, rund ${Math.round(r.carbs/r.h/5)*5} g pro Stunde.`:'Für diese kurze Runde reichen deine Speicher. Wasser genügt, eine Banane für den Notfall schadet nie.';
+ $('bunch').style.setProperty('--s',b<=12?'122px':b<=24?'84px':'56px');
+ $('bunch').innerHTML=Array.from({length:Math.ceil(b)},(_,i)=>`<svg viewBox="0 0 64 64" ${i+1>b?'style="clip-path:inset(0 50% 0 0)"':''}><use href="#ban"/></svg>`).join('');
+ $('stats').innerHTML=[[hhmm(r.h)+' h','Fahrzeit'],[S.mode=='v'?n(r.P)+' W':n(S.km/r.h,1)+' km/h',S.mode=='v'?'nötige Tretleistung':'Schnitt'],[n(r.kcal)+' kcal',`verbrannt, also ${n(r.kcal/105)} Bananen`]].map(([a,c])=>`<div><span class="num">${a}</span><small>${c}</small></div>`).join('');
+ $('warn').textContent=r.IF>r.max?'Das Tempo ist für deine Form über diese Dauer sehr ambitioniert. Plane lieber etwas langsamer.':'';
+ $('tankT').textContent=r.low!==null?`Ab Kilometer ${kmAt(r.low)} wird es trotz Essen eng`:r.bonk!==null?`Ohne Essen kommt der Hungerast bei Kilometer ${kmAt(r.bonk)}`:'Kein Hungerast in Sicht';
+ $('tankP').textContent=r.low!==null?'Du verbrennst mehr, als dein Magen aufnehmen kann. Fahr ruhiger, iss vorher mehr oder kürze die Tour.':r.bonk!==null?'Mit dem Plan bleibt dein Speicher über der kritischen Zone. Jede Zacke nach oben ist ein Snack.':'Deine Speicher reichen für diese Fahrt. Was du unterwegs isst, hält die Beine frisch.';
+ $('packP').textContent=b?`${pl(b,'Banane','Bananen')} entsprechen ${n(r.carbs/S.gel,1)} Gels oder ${n(r.carbs/S.bar,1)} Riegeln. Aufgeteilt auf das, was du ausgewählt hast:`:'Heute reist du leicht.';
+ const pk=[];if(r.ban)pk.push([r.ban,r.ban==1?'Banane':'Bananen','je 25 g Kohlenhydrate']);if(r.bar)pk.push([n(Math.ceil(r.bar)),Math.ceil(r.bar)==1?'Riegel':'Riegel',`je ${n(S.bar)} g, in Hälften essen`]);if(r.gel)pk.push([r.gel,r.gel==1?'Gel':'Gels',`je ${n(S.gel)} g, für den Schlussteil`]);
+ if(r.gl)pk.push([n(r.gl*r.ml/1000)+' g','Getränkepulver',`${n(r.gl*bs/1000)} g Kohlenhydrate je ${bs}-ml-Flasche`]);
+ pk.push([n(r.ml/1000,1)+' l','Flüssigkeit',`Start mit ${bt}`+(r.stops?`, ${r.stops}× auffüllen`:'')]);pk.push(['+1','Notfall-Gel','bleibt in der Tasche']);
+ $('pack').innerHTML=pk.map(([a,c,d])=>`<div><span class="num">${a}</span><b>${c}</b><br><small>${d}</small></div>`).join('');
+ const sig=JSON.stringify(r.ev.map(e=>[e.k,Math.round(e.t*60)]));if(S.sig!==sig){S.sig=sig;S.done=[]}
+ const L=r.ev.map(e=>e.k=='stop'?[e,`${e.min} Minuten Pause`,`Flaschen auffüllen: ${bt}`+(r.gl?' mit Pulver':''),'']:[e,NAME[e.k],'',n(e.g)+' g']);
+ $('plan').innerHTML=L.length?L.map(([e,a,c,d],i)=>`<li class="${e.k=='stop'?'stop':''}"><label><input type="checkbox" id="done-${i}" data-i="${i}" ${S.done.includes(i)?'checked':''}><em>${hhmm(e.t)}</em><span><b>${a}</b><small>ca. km ${kmAt(e.t)}${c?', '+c:''}</small></span><span>${d}</span></label></li>`).join(''):`<li>${r.gl?'Du nimmst alles über das Getränk auf. Trink gleichmäßig.':'Nichts nötig. Einfach fahren.'}</li>`;
+ const sip=Math.round(r.mlh/4/10)*10,salt=S.temp>=25?700:500;
+ const T=[['Unterwegs trinken',`Etwa alle 15 Minuten ${sip} ml, das sind ${n(r.mlh)} ml pro Stunde bei ${n(S.temp)} °C. Bei weniger Durst trink weniger, erzwing nichts.`],
+ r.h>1.5&&['Salz',`Rund ${salt} mg Natrium pro Liter, also gut ${n(salt/390,1)} g Kochsalz. Viele Iso-Pulver enthalten schon etwas, schau aufs Etikett.`],
+ r.stops&&['Pausen',`${r.stops} ${r.stops==1?'Stopp':'Stopps'}, zusammen ${n(r.pause*60)} Minuten. Mit Pausen bist du ${hhmm(r.h+r.pause)} h unterwegs. Halt kurz, dann bleiben die Beine warm.`],
+ r.h>1.25&&['Vorher',`2 bis 3 Stunden vor dem Start etwa ${n(S.kg*2)} g Kohlenhydrate, zum Beispiel Haferflocken, Brot und eine Banane. Dazu rund 500 ml trinken.`],
+ r.g>60&&['Viel pro Stunde',`${r.g} g pro Stunde klappen am besten mit Produkten aus Glukose und Fruktose. Übe das im Training.`],
+ ['Danach',`In der ersten Stunde etwa ${n(S.kg)} g Kohlenhydrate und ${n(S.kg*.3)} g Eiweiß, zum Beispiel Reis mit Ei oder Quark mit Banane.`],
+ ['Wenn es doch kommt','Zittern, Leere, schlechte Laune: sofort Tempo raus, Gel oder Cola nehmen und 15 Minuten ganz locker rollen.']].filter(Boolean);
+ $('tips').innerHTML=T.map(([a,c])=>`<dt>${a}</dt><dd>${c}</dd>`).join('');
+ planText=`${n(S.km)} km, ${n(S.hm)} hm, ${hhmm(r.h)} h = ${pl(b,'Banane','Bananen')}\n\n`+L.map(([e,a,c])=>`${hhmm(e.t)}  km ${kmAt(e.t)}  ${a}${c?' ('+c+')':''}`).join('\n')+`\n\nTrinken: ${sip} ml alle 15 min`;
+ draw();save()};
+const draw=()=>{const c=$('chart'),W=c.clientWidth,H=300,l=8,rr=8,t=30,bt=30,r=R;if(!W)return;const x=h=>l+h/r.h*(W-l-rr),y=v=>t+(1-v)*(H-t-bt);
+ const pa=a=>a.map((p,i)=>(i?'L':'M')+x(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)).join('');
+ const k=W<560?3:5,km=Array.from({length:k},(_,i)=>i/(k-1));
+ const eB=r.B.at(-1)[1],eA=r.A.at(-1)[1];
+ c.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ c.innerHTML=`<path d="${pa(r.B)}L${x(r.h)} ${y(0)}L${x(0)} ${y(0)}Z" fill="#ffd21f"/><rect x="${l}" y="${y(.2)}" width="${W-l-rr}" height="${y(0)-y(.2)}" fill="#c8102e"/><text x="${l+10}" y="${y(.1)+5}" style="fill:#fff">Hungerast-Zone</text>
+ <path d="${pa(r.B)}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
+ <path d="${pa(r.A)}" fill="none" stroke="#1d1603" stroke-width="3" stroke-dasharray="7 6"/>
+ <text x="${l}" y="16">Speicher in deinem Körper</text>
+ <g text-anchor="end"><text x="${W-rr-8}" y="${eB>.4?y(eB)+26:Math.max(...r.B.slice(-60).map(p=>p[1]))>.8?16:y(Math.max(...r.B.slice(-60).map(p=>p[1])))-12}" style="fill:${eB>.4?"#1d1603":"var(--ink)"}">mit Plan ${n(eB*100)} %</text><text x="${x(r.A[100][0])-10}" y="${Math.min(y(.2)-10,y(r.A[100][1])+16)}" style="fill:#1d1603">ohne Essen</text></g>
+ ${km.map((f,i)=>`<text x="${x(f*r.h)}" y="${H-8}" text-anchor="${i?i==k-1?'end':'middle':'start'}">${n(f*S.km)} km</text>`).join('')}`};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const go=()=>{sync();render()};
+document.addEventListener('input',e=>{const el=e.target,id=el.id.replace(/-s$/,'');
+ if(id in F){const v=parseFloat(String(el.value).replace(',','.'));if(!isFinite(v)||v<F[id][2]||v>F[id][3])return;S[id]=v;go()}
+ else if(id in SEL){S[id]=el.value;go()}
+ else if(el.name=='mode'){if(el.value=='w')S.w=clamp(Math.round(R.P),60,400);else S.v=clamp(half(S.km/R.h),14,42);S.mode=el.value;go()}
+ else if(id.startsWith('f-')){const f=Object.keys(FOOD).filter(k=>$('f-'+k).checked);if(f.length)S.foods=f;go()}
+ else if(el.dataset.i){const i=+el.dataset.i;S.done=S.done.filter(q=>q!==i);if(el.checked)S.done.push(i);save()}});
+document.addEventListener('focusout',e=>{const k=e.target.id;if(k in F&&e.target.type=='number'){const v=parseFloat(e.target.value);if(isFinite(v))S[k]=clamp(v,F[k][2],F[k][3]);e.target.value=S[k];sync();render()}});
+$('presets').onclick=e=>{const p=PRE[e.target.dataset.p];if(p){S.km=p[1];S.hm=p[2];S.v=p[3];S.mode='v';go()}};
+$('reset').onclick=()=>{S.done=[];render()};
+$('copy').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(planText);b.textContent='Kopiert'}catch(x){b.textContent='Kopieren nicht möglich'}setTimeout(()=>b.textContent='Plan kopieren',2000)};
+go();const ro=new ResizeObserver(draw);ro.observe($('chart'));
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}</script></body></html>
